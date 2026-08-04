@@ -1,11 +1,11 @@
-# MOE-Laravel-Finance
+﻿# MOE-Laravel-Finance
 
-Finance module for MOE ecosystem — Wallet, Payment, Refund.
+Finance module for MOE ecosystem â€” Wallet, Payment, Refund.
 
 ## Installation
 
 ```bash
-composer require moe/laravel-finance
+composer require moe/laravel-finance:dev-main
 php artisan vendor:publish --provider="Moe\Finance\FinanceServiceProvider" --tag="finance-config"
 php artisan vendor:publish --provider="Moe\Finance\FinanceServiceProvider" --tag="finance-migrations"
 php artisan migrate

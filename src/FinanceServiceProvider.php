@@ -28,13 +28,15 @@ class FinanceServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'finance');
         $this->loadTranslationsFrom(__DIR__.'/../lang', 'finance');
 
-        $this->publishes([
-            __DIR__.'/../config/finance.php' => config_path('finance.php'),
-        ], 'finance-config');
+        if ($this->app->runningInConsole()) {
+            $this->publishes([
+                __DIR__.'/../config/finance.php' => config_path('finance.php'),
+            ], 'finance-config');
 
-        $this->publishes([
-            __DIR__.'/../database/migrations' => database_path('migrations'),
-        ], 'finance-migrations');
+            $this->publishes([
+                __DIR__.'/../database/migrations' => database_path('migrations'),
+            ], 'finance-migrations');
+        }
 
         $this->registerEventListeners();
     }

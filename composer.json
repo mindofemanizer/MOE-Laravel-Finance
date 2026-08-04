@@ -3,15 +3,24 @@
     "description": "Finance module for MOE ecosystem — Wallet, WalletTransaction",
     "type": "library",
     "license": "MIT",
-    "autoload": {
-        "psr-4": {
-            "Moe\\Finance\\": "src/"
+    "keywords": [
+        "laravel",
+        "finance",
+        "wallet",
+        "payment",
+        "refund",
+        "transaction",
+        "moe"
+    ],
+    "authors": [
+        {
+            "name": "MindOfEmanizer",
+            "email": "mindofemanizer@users.noreply.github.com"
         }
-    },
-    "autoload-dev": {
-        "psr-4": {
-            "Moe\\Finance\\Tests\\": "tests/"
-        }
+    ],
+    "support": {
+        "issues": "https://github.com/mindofemanizer/MOE-Laravel-Finance/issues",
+        "source": "https://github.com/mindofemanizer/MOE-Laravel-Finance"
     },
     "require": {
         "php": "^8.2",
@@ -21,6 +30,16 @@
     "require-dev": {
         "orchestra/testbench": "^9.0",
         "phpunit/phpunit": "^10.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Moe\\Finance\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Moe\\Finance\\Tests\\": "tests/"
+        }
     },
     "repositories": [
         {
@@ -34,6 +53,12 @@
                 "Moe\\Finance\\FinanceServiceProvider"
             ]
         }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true
     },
     "minimum-stability": "dev",
     "prefer-stable": true
