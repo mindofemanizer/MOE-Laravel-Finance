@@ -20,6 +20,10 @@ return [
 
         'wallet_transaction' => Moe\Finance\Models\WalletTransaction::class,
 
+        'user' => 'App\\Models\\User',
+
+        'store' => 'App\\Models\\Store',
+
     ],
 
     /*
