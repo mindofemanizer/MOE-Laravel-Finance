@@ -13,7 +13,7 @@ class WalletTransaction extends Model
 {
     use SoftDeletes;
 
-    protected $table;
+    protected $table = 'finance_wallet_transactions';
 
     protected $fillable = [
         'wallet_id',

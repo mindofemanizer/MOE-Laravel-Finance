@@ -17,9 +17,9 @@ class WalletService extends BaseService implements WalletProviderInterface
     /**
      * Get or create wallet for a model.
      *
-     * @return \Illuminate\Database\Eloquent\Model|null
+     * @return \Moe\Finance\Models\Wallet|null
      */
-    public function getWallet(): ?Model
+    public function getWallet(): ?\Moe\Finance\Models\Wallet
     {
         $user = auth()->user();
 
@@ -27,9 +27,9 @@ class WalletService extends BaseService implements WalletProviderInterface
             return null;
         }
 
-        return $user->wallet()->firstOrCreate([
+        return \Moe\Finance\Models\Wallet::firstOrCreate([
             'walletable_type' => get_class($user),
-            'walletable_id' => $user->id,
+            'walletable_id' => $user->getAuthIdentifier(),
         ], [
             'balance' => 0,
             'currency' => config('finance.currency', 'IDR'),
@@ -134,7 +134,7 @@ class WalletService extends BaseService implements WalletProviderInterface
         $wallet = $this->getWallet();
 
         if (! $wallet) {
-            return collect();
+            return new Collection();
         }
 
         return $wallet->transactions()

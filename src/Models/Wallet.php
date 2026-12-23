@@ -14,7 +14,7 @@ class Wallet extends Model
 {
     use SoftDeletes;
 
-    protected $table;
+    protected $table = 'finance_wallets';
 
     protected $fillable = [
         'walletable_type',
@@ -49,7 +49,7 @@ class Wallet extends Model
     /**
      * Get the transactions relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\Moe\Finance\Models\WalletTransaction, $this>
      */
     public function transactions(): HasMany
     {
