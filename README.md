@@ -5,7 +5,7 @@ Finance module for MOE ecosystem â€” Wallet, Payment, Refund.
 ## Installation
 
 ```bash
-composer require moe/laravel-finance:dev-main
+composer require moe/laravel-finance:^1.1
 php artisan vendor:publish --provider="Moe\Finance\FinanceServiceProvider" --tag="finance-config"
 php artisan vendor:publish --provider="Moe\Finance\FinanceServiceProvider" --tag="finance-migrations"
 php artisan migrate
@@ -30,7 +30,8 @@ php artisan migrate
 
 | Contract | Description |
 |----------|-------------|
-| `WalletProviderInterface` | Interface for wallet operations |
+| `WalletProviderInterface` | Interface for wallet operations (auth user or owner-scoped) |
+| `WalletManagerInterface` | Owner-scoped wallet manager (`walletFor($owner)`, `debitAllowNegative()`) |
 | `RefundableInterface` | Interface for refundable models |
 
 ## Usage
@@ -38,10 +39,19 @@ php artisan migrate
 ### Credit Wallet
 
 ```php
+use Moe\Finance\Contracts\WalletManagerInterface;
 use Moe\Finance\Services\WalletService;
 
+// Authenticated user (backward compatible)
 $walletService = app(WalletService::class);
 $walletService->credit(100000, 'topup', 'Top up via bank transfer');
+
+// Specific owner (e.g. crediting a marketer's wallet from another module)
+$wallet = app(WalletManagerInterface::class)->walletFor($user);
+$wallet->credit(2000, 'commission_credit', 'Commission from Order #123');
+
+// Overdraft debit for reversals (e.g. commission already withdrawn)
+app(WalletManagerInterface::class)->debitAllowNegative($user, 2000, 'commission_reversal', 'Order refunded');
 ```
 
 ### Debit Wallet
@@ -84,9 +94,10 @@ return [
 
 ## Requirements
 
-- PHP ^8.2
-- Laravel ^12.0|^13.0
+- PHP ^8.3
+- Laravel ^11.0|^12.0|^13.0
 - `moe/laravel-core`
+- `moe/laravel-commerce` (optional, suggested for Commerce order events)
 
 ## License
 

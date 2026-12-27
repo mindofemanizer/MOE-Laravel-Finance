@@ -8,28 +8,51 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Moe\Core\Base\BaseService;
+use Moe\Finance\Contracts\WalletManagerInterface;
 use Moe\Finance\Contracts\WalletProviderInterface;
 use Moe\Finance\Models\Wallet;
 use Moe\Finance\Models\WalletTransaction;
 
-class WalletService extends BaseService implements WalletProviderInterface
+class WalletService extends BaseService implements WalletManagerInterface, WalletProviderInterface
 {
     /**
-     * Get or create wallet for a model.
+     * When set, this service instance operates on the wallet of that owner
+     * instead of the currently authenticated user.
+     */
+    protected ?Model $owner = null;
+
+    public function __construct(?Model $owner = null)
+    {
+        $this->owner = $owner;
+    }
+
+    /**
+     * Get a wallet provider scoped to the given owner model.
+     *
+     * @param \Illuminate\Database\Eloquent\Model $owner
+     * @return \Moe\Finance\Contracts\WalletProviderInterface
+     */
+    public function walletFor(Model $owner): WalletProviderInterface
+    {
+        return new self($owner);
+    }
+
+    /**
+     * Get or create wallet for the owner (or the authenticated user when unscoped).
      *
      * @return \Moe\Finance\Models\Wallet|null
      */
-    public function getWallet(): ?\Moe\Finance\Models\Wallet
+    public function getWallet(): ?Wallet
     {
-        $user = auth()->user();
+        $owner = $this->owner ?? auth()->user();
 
-        if (! $user) {
+        if (! $owner) {
             return null;
         }
 
-        return \Moe\Finance\Models\Wallet::firstOrCreate([
-            'walletable_type' => get_class($user),
-            'walletable_id' => $user->getAuthIdentifier(),
+        return Wallet::firstOrCreate([
+            'walletable_type' => $owner->getMorphClass(),
+            'walletable_id' => $owner->getKey(),
         ], [
             'balance' => 0,
             'currency' => config('finance.currency', 'IDR'),
@@ -77,11 +100,12 @@ class WalletService extends BaseService implements WalletProviderInterface
      * @param float $amount
      * @param string $type
      * @param string|null $description
+     * @param bool $allowNegative kalau true, saldo boleh minus (mis. reversal komisi yg sudah dicairkan).
      * @return \Moe\Finance\Models\WalletTransaction
      *
      * @throws \RuntimeException
      */
-    public function debit(float $amount, string $type, ?string $description = null): WalletTransaction
+    public function debit(float $amount, string $type, ?string $description = null, bool $allowNegative = false): WalletTransaction
     {
         $wallet = $this->getWallet();
 
@@ -89,8 +113,30 @@ class WalletService extends BaseService implements WalletProviderInterface
             throw new \RuntimeException('Wallet not found');
         }
 
+        return DB::transaction(function () use ($wallet, $amount, $type, $description, $allowNegative) {
+            return $wallet->debit($amount, $type, $description, $allowNegative);
+        });
+    }
+
+    /**
+     * Debit the owner's wallet even when the balance is insufficient.
+     *
+     * @param \Illuminate\Database\Eloquent\Model $owner
+     * @param float $amount
+     * @param string $type
+     * @param string|null $description
+     * @return \Moe\Finance\Models\WalletTransaction
+     */
+    public function debitAllowNegative(Model $owner, float $amount, string $type, ?string $description = null): WalletTransaction
+    {
+        $wallet = $this->walletFor($owner)->getWallet();
+
+        if (! $wallet instanceof Wallet) {
+            throw new \RuntimeException('Wallet not found');
+        }
+
         return DB::transaction(function () use ($wallet, $amount, $type, $description) {
-            return $wallet->debit($amount, $type, $description);
+            return $wallet->debit($amount, $type, $description, allowNegative: true);
         });
     }
 

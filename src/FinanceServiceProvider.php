@@ -7,7 +7,10 @@ namespace Moe\Finance;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Moe\Commerce\Events\OrderStatusChanged;
+use Moe\Finance\Contracts\WalletManagerInterface;
+use Moe\Finance\Contracts\WalletProviderInterface;
 use Moe\Finance\Listeners\CreditMerchantOnOrderCompleted;
+use Moe\Finance\Services\WalletService;
 
 class FinanceServiceProvider extends ServiceProvider
 {
@@ -17,6 +20,9 @@ class FinanceServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/finance.php', 'finance');
+
+        $this->app->singleton(WalletProviderInterface::class, WalletService::class);
+        $this->app->singleton(WalletManagerInterface::class, WalletService::class);
     }
 
     /**
