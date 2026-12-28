@@ -1,6 +1,6 @@
-﻿# MOE-Laravel-Finance
+# MOE-Laravel-Finance
 
-Finance module for MOE ecosystem â€” Wallet, Payment, Refund.
+Finance module for MOE ecosystem — Wallet, Payment, Refund.
 
 ## Installation
 
